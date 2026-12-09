@@ -13,7 +13,7 @@ client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 # ── 이미지 Vision 모델 고정 ───────────────────────────────
 # 이미지를 볼 수 있는 모델은 따로 있어요
 # llama-3.1-8b-instant는 텍스트 전용 → 이미지 넣으면 오류남
-MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+MODEL = "qwen/qwen3.8-27b"
 
 SYSTEM_PROMPT = """당신은 이미지 분석 전문가입니다.
 이미지를 보고 다음을 포함해서 설명해주세요.
@@ -122,7 +122,7 @@ if user_input:
                 model=MODEL,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
-                    *st.session_state.img_messages
+                    *[m if i == len(st.session_state.img_messages) - 1 or m["role"] != "user" else {"role": "user", "content": [c for c in m["content"] if c["type"] == "text"]} for i, m in enumerate(st.session_state.img_messages)]
                 ],
                 max_tokens=1000,
             )
